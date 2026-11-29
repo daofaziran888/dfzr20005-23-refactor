@@ -10,13 +10,22 @@ from app.seed import SEED_ROWS
 
 
 class Store:
+    # 运行期辅助表（如蜂群确认回执）不属于 18 个业务模块，不进入模块清单与概览。
+    INTERNAL_TABLES = {"colony_receipt"}
+
     def __init__(self) -> None:
         self._tables: dict[str, list[dict[str, Any]]] = {
             name: [dict(row) for row in rows] for name, rows in SEED_ROWS.items()
         }
 
     def module_names(self) -> list[str]:
-        return sorted(self._tables)
+        return sorted(name for name in self._tables if name not in self.INTERNAL_TABLES)
+
+    def reset(self) -> None:
+        """恢复到种子数据初始状态（含清理运行期产生的回执表），供测试隔离使用。"""
+        self._tables = {
+            name: [dict(row) for row in rows] for name, rows in SEED_ROWS.items()
+        }
 
     def rows(self, module: str) -> list[dict[str, Any]]:
         return self._tables.setdefault(module, [])

@@ -59,3 +59,21 @@ export async function loadOverview(): Promise<OverviewResult> {
   if (!response.ok) throw new Error('运营概览读取失败')
   return await response.json()
 }
+
+export async function listColonyReceipts(colonyId: number): Promise<PageResult> {
+  const response = await request(`/api/colony/${colonyId}/receipts`)
+  if (!response.ok) throw new Error('蜂群确认回执读取失败')
+  return await response.json()
+}
+
+export async function listRecheckPlans(receiptId: number): Promise<PageResult> {
+  const response = await request(`/api/colony/receipts/${receiptId}/recheck-plans`)
+  if (!response.ok) throw new Error('待发复核计划读取失败')
+  return await response.json()
+}
+
+export async function getEligibilityReceipt(receiptId: number): Promise<EntryRow> {
+  const response = await request(`/api/migration/eligibility-receipts/${receiptId}`)
+  if (!response.ok) throw new Error('确认回执读取失败')
+  return await response.json()
+}

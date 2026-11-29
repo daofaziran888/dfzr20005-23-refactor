@@ -25,6 +25,17 @@ class BaseModuleService:
         Returns (ok, error_message)."""
         return True, ""
 
+    def after_action(
+        self,
+        entry: dict[str, Any],
+        action: str,
+        snapshot: dict[str, Any] | None = None,
+    ) -> None:
+        """子类可覆写此方法，在动作落库成功后办理回执、复核等后续业务。
+
+        仅在状态流转成功后调用；核验未通过时不得产生后续动作。
+        """
+
     def list_entries(
         self,
         *,
@@ -74,7 +85,12 @@ class BaseModuleService:
         rows.append(entry)
         return entry, []
 
-    def run_action(self, entry_id: int, action: str) -> tuple[dict[str, Any] | None, str]:
+    def run_action(
+        self,
+        entry_id: int,
+        action: str,
+        snapshot: dict[str, Any] | None = None,
+    ) -> tuple[dict[str, Any] | None, str]:
         entry = store.find(self.MODULE, entry_id)
         if entry is None:
             return None, f"{self.ENTITY} {entry_id} 不存在或已归档"
@@ -89,6 +105,7 @@ class BaseModuleService:
         entry["status"] = target
         entry["pending"] = target != self.STATUS_ORDER[-1]
         entry["abnormal"] = action in self.NEGATIVE_ACTIONS
+        self.after_action(entry, action, snapshot=snapshot)
         return entry, f"{self.ENTITY}已{action}"
 
     def domain_snapshot(self) -> dict[str, Any]:

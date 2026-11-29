@@ -8,7 +8,7 @@
 """
 from __future__ import annotations
 
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from typing import Any
 
 today = date.today()
@@ -425,3 +425,22 @@ SEED_ROWS: dict[str, list[dict[str, Any]]] = {
         },
     ],
 }
+
+# 已确认蜂群的初始确认回执：种子数据中已经生效的蜂群同样留有可核对的
+# 当次确认，排定转场时可直接采用；运行期确认/撤回继续追加到此表。
+_seed_now = datetime.now().isoformat(timespec="seconds")
+SEED_ROWS["colony_receipt"] = [
+    {
+        "id": index,
+        "回执编号": f"RCPT-COLO-{row['id']}-{index:03d}",
+        "关联蜂群": row["id"],
+        "事件类型": "蜂群确认",
+        "办理时点": _seed_now,
+        "已替代": False,
+        "替代回执": None,
+    }
+    for index, row in enumerate(
+        (row for row in SEED_ROWS["colony"] if row["status"] == "已确认"),
+        start=1,
+    )
+]
